@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Retail Shop Management System</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+      <div class="login-container">
+        <h1>JB's Corner</h1>
+        <p>Sign in to access your account</p>
+
+        <div class="login-form">
+          <div class="form-group">
+            <label>Username</label>
+            <input
+              type="text"
+              id="loginUsername"
+              placeholder="Enter username"
+            />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Enter password"
+            />
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" onclick="login()">Sign In</button>
+          </div>
+          <div id="loginError" class="error-message"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="main-app hidden">
+      <div class="container">
+        <header>
+          <div class="header-content">
+            <div class="shop-info">
+              <h1>Retail Shop Management System</h1>
+              <p>Your Complete Retail Solution</p>
+            </div>
+            <div class="user-info">
+              <span id="currentUser">Welcome, Guest</span>
+              <button class="btn-secondary" onclick="logout()">Logout</button>
+            </div>
+          </div>
+        </header>
+
+        <nav class="main-nav">
+          <button class="nav-btn" data-section="inventory">Inventory</button>
+          <button class="nav-btn" data-section="pos">Point of Sale</button>
+          <button class="nav-btn" data-section="sales">Sales History</button>
+          <button class="nav-btn" data-section="reports">Reports</button>
+          <button class="nav-btn" data-section="audit">Audit Trail</button>
+          <button class="nav-btn" data-section="settings">Settings</button>
+        </nav>
+
+        <!-- Inventory Section -->
+        <section id="inventory" class="content-section">
+          <div class="section-header">
+            <h2>Inventory Management</h2>
+            <button class="btn-primary" onclick="showAddProductModal()">
+              Add Product
+            </button>
+          </div>
+
+          <div class="search-bar">
+            <input
+              type="text"
+              id="inventorySearch"
+              placeholder="Search products..."
+              oninput="searchInventory()"
+            />
+            <select id="categoryFilter" onchange="filterInventory()">
+              <option value="">All Categories</option>
+              <option value="food">Food & Beverages</option>
+              <option value="clothing">Clothing</option>
+              <option value="electronics">Electronics</option>
+              <option value="household">Household Items</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="inventory-grid" id="inventoryGrid"></div>
+
+          <div class="low-stock-warning" id="lowStockWarning">
+            <h3>⚠️ Low Stock Products</h3>
+            <div id="lowStockList"></div>
+          </div>
+        </section>
+
+        <!-- POS Section -->
+        <section id="pos" class="content-section hidden">
+          <div class="section-header">
+            <h2>Point of Sale</h2>
+            <div class="pos-info">
+              <span>Date: <strong id="posDate"></strong></span>
+              <span>Time: <strong id="posTime"></strong></span>
+            </div>
+          </div>
+
+          <div class="pos-container">
+            <div class="pos-products">
+              <input
+                type="text"
+                id="posSearch"
+                placeholder="Search products..."
+                oninput="searchPosProducts()"
+              />
+              <div class="pos-product-grid" id="posProductGrid"></div>
+            </div>
+
+            <div class="pos-cart">
+              <h3>Current Sale</h3>
+              <div class="cart-items" id="cartItems"></div>
+              <div class="cart-summary">
+                <div class="summary-row">
+                  <span>Subtotal:</span>
+                  <span id="cartSubtotal">0.00</span>
+                </div>
+                <div class="summary-row">
+                  <span>Tax (18%):</span>
+                  <span id="cartTax">0.00</span>
+                </div>
+                <div class="summary-row total">
+                  <span>Total:</span>
+                  <span id="cartTotal">0.00</span>
+                </div>
+              </div>
+              <div class="pos-actions">
+                <button class="btn-danger" onclick="clearCart()">
+                  Clear Cart
+                </button>
+                <button class="btn-primary" onclick="completeSale()">
+                  Complete Sale
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sales Section -->
+        <section id="sales" class="content-section hidden">
+          <div class="section-header">
+            <h2>Sales History</h2>
+          </div>
+
+          <div class="date-filter">
+            <input type="date" id="fromDate" />
+            <input type="date" id="toDate" />
+            <button class="btn-primary" onclick="filterSales()">
+              Filter Sales
+            </button>
+          </div>
+
+          <div class="sales-list" id="salesList"></div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="content-section hidden">
+          <div class="section-header">
+            <h2>Reports & Analytics</h2>
+          </div>
+
+          <div class="reports-grid">
+            <div class="report-card">
+              <h3>Total Sales Today</h3>
+              <div class="report-value" id="totalSalesToday">0.00</div>
+              <div class="report-label">UGX</div>
+            </div>
+            <div class="report-card">
+              <h3>Total Sales Month</h3>
+              <div class="report-value" id="totalSalesMonth">0.00</div>
+              <div class="report-label">UGX</div>
+            </div>
+            <div class="report-card">
+              <h3>Products in Stock</h3>
+              <div class="report-value" id="productsInStock">0</div>
+              <div class="report-label">Items</div>
+            </div>
+            <div class="report-card">
+              <h3>Low Stock Items</h3>
+              <div class="report-value" id="lowStockItems">0</div>
+              <div class="report-label">Items</div>
+            </div>
+          </div>
+
+          <div class="report-details">
+            <h3>Top Selling Products</h3>
+            <div id="topSellingProducts"></div>
+          </div>
+        </section>
+
+        <!-- Audit Trail Section -->
+        <section id="audit" class="content-section hidden">
+          <div class="section-header">
+            <h2>Audit Trail</h2>
+          </div>
+
+          <div class="audit-filters">
+            <input
+              type="text"
+              id="auditSearch"
+              placeholder="Search activities..."
+              oninput="searchAuditTrail()"
+            />
+            <select id="userFilter" onchange="filterAuditTrail()">
+              <option value="">All Users</option>
+              <option value="admin">Admin</option>
+              <option value="joy">Joy</option>
+            </select>
+            <select id="actionFilter" onchange="filterAuditTrail()">
+              <option value="">All Actions</option>
+              <option value="login">Login</option>
+              <option value="logout">Logout</option>
+              <option value="add_product">Add Product</option>
+              <option value="edit_product">Edit Product</option>
+              <option value="delete_product">Delete Product</option>
+              <option value="restock">Restock</option>
+              <option value="sale">Sale</option>
+              <option value="settings">Settings</option>
+            </select>
+          </div>
+
+          <div class="audit-list" id="auditList"></div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="content-section hidden">
+          <div class="section-header">
+            <h2>Settings</h2>
+          </div>
+
+          <div class="settings-form">
+            <div class="form-group">
+              <label>Shop Name</label>
+              <input type="text" id="shopName" placeholder="Enter shop name" />
+            </div>
+            <div class="form-group">
+              <label>Shop Address</label>
+              <input type="text" id="shopAddress" placeholder="Enter address" />
+            </div>
+            <div class="form-group">
+              <label>Tax Rate (%)</label>
+              <input type="number" id="taxRate" placeholder="Enter tax rate" />
+            </div>
+            <div class="form-group">
+              <label>Low Stock Alert Level</label>
+              <input
+                type="number"
+                id="lowStockLevel"
+                placeholder="Items below this quantity"
+              />
+            </div>
+            <div class="form-actions">
+              <button class="btn-primary" onclick="saveSettings()">
+                Save Settings
+              </button>
+              <button class="btn-secondary" onclick="resetData()">
+                Reset Data
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Add Product</h3>
+          <span class="close" onclick="closeProductModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Product Name</label>
+            <input type="text" id="productName" required />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="productCategory">
+              <option value="food">Food & Beverages</option>
+              <option value="clothing">Clothing</option>
+              <option value="electronics">Electronics</option>
+              <option value="household">Household Items</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Buying Price (UGX)</label>
+            <input
+              type="number"
+              id="buyingPrice"
+              required
+              min="0"
+              step="0.01"
+            />
+          </div>
+          <div class="form-group">
+            <label>Selling Price (UGX)</label>
+            <input
+              type="number"
+              id="sellingPrice"
+              required
+              min="0"
+              step="0.01"
+            />
+          </div>
+          <div class="form-group">
+            <label>Stock Quantity</label>
+            <input type="number" id="stockQuantity" required min="0" />
+          </div>
+          <div class="form-group">
+            <label>Barcode (Optional)</label>
+            <input
+              type="text"
+              id="productBarcode"
+              placeholder="Enter barcode"
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" onclick="closeProductModal()">
+            Cancel
+          </button>
+          <button class="btn-primary" onclick="addProduct()">
+            Add Product
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
